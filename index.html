@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Analyzer VC</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji/assets/svg/1f4c8.svg" type="image/svg+xml">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ЛЕВЫЙ САЙДБАР -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>Market Analyzer</h1>
+                </div>
+                <div class="status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Online</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Рынки</h3>
+                    <a href="#" class="nav-item active" data-section="all-markets">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Все рынки</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="arbitrage">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Арбитраж</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="low-prices">
+                        <i class="fas fa-tag"></i>
+                        <span>Низкие цены</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Vice City</h3>
+                    <a href="#" class="nav-item" data-section="vc-arbitrage">
+                        <i class="fas fa-gem"></i>
+                        <span>VC Арбитраж</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="vc-low-prices">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>VC Низкие цены</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="vc-market">
+                        <i class="fas fa-city"></i>
+                        <span>VC Просмотр</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Система</h3>
+                    <a href="#" class="nav-item" data-section="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Настройки</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="currency-rates">
+                        <i class="fas fa-coins"></i>
+                        <span>Курсы валют</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="update-info">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Обновление через: <span id="countdown">30</span>с</span>
+                </div>
+                <button id="refresh-btn" class="refresh-btn">
+                    <i class="fas fa-redo"></i> Обновить
+                </button>
+                <button id="debug-btn" class="refresh-btn" style="margin-top: 10px; background: var(--secondary-color);">
+                    <i class="fas fa-bug"></i> Отладка
+                </button>
+            </div>
+        </div>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <div class="main-content">
+            <!-- ШАПКА -->
+            <header class="content-header">
+                <div class="header-left">
+                    <h2 id="section-title">Все рынки</h2>
+                    <p id="section-subtitle">Все серверы, все лавки, цены в VC</p>
+                </div>
+                
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Поиск предмета...">
+                        <button id="clear-search" class="clear-btn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="server-filter">
+                        <select id="server-filter">
+                            <option value="all">Все серверы</option>
+                            <!-- Серверы будут загружены динамически -->
+                        </select>
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Лавок:</span>
+                            <span id="lavka-count" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Предметов:</span>
+                            <span id="item-count" class="stat-value">0</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- КОНТЕНТ РАЗДЕЛА -->
+            <div class="content-area">
+                <!-- Все рынки -->
+                <div id="all-markets" class="section-content active">
+                    <div class="market-grid" id="market-grid">
+                        <!-- Лавки будут здесь -->
+                    </div>
+                </div>
+
+                <!-- Арбитраж -->
+                <div id="arbitrage" class="section-content">
+                    <div class="controls-row">
+                        <div class="filter-control">
+                            <label>Минимальный профит:</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="min-profit" value="5" min="0" step="1">
+                                <span class="unit">VC</span>
+                            </div>
+                        </div>
+                        <button id="apply-filters" class="apply-btn">
+                            <i class="fas fa-filter"></i> Применить
+                        </button>
+                    </div>
+                    <div class="arbitrage-list" id="arbitrage-list">
+                        <!-- Сделки арбитража -->
+                    </div>
+                </div>
+
+                <!-- Низкие цены -->
+                <div id="low-prices" class="section-content">
+                    <div class="controls-row">
+                        <div class="filter-control">
+                            <label>Минимальная скидка:</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="min-discount" value="15" min="0" step="1">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <button id="apply-discount-filters" class="apply-btn">
+                            <i class="fas fa-filter"></i> Применить
+                        </button>
+                    </div>
+                    <div class="discount-list" id="discount-list">
+                        <!-- Предметы со скидкой -->
+                    </div>
+                </div>
+
+                <!-- VC Арбитраж -->
+                <div id="vc-arbitrage" class="section-content">
+                    <div class="controls-row">
+                        <div class="filter-control">
+                            <label>Минимальный профит:</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="vc-min-profit" value="5" min="0" step="1">
+                                <span class="unit">VC</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="arbitrage-list" id="vc-arbitrage-list">
+                        <!-- VC сделки арбитража -->
+                    </div>
+                </div>
+
+                <!-- VC Низкие цены -->
+                <div id="vc-low-prices" class="section-content">
+                    <div class="controls-row">
+                        <div class="filter-control">
+                            <label>Минимальная скидка:</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="vc-min-discount" value="15" min="0" step="1">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="discount-list" id="vc-discount-list">
+                        <!-- VC предметы со скидкой -->
+                    </div>
+                </div>
+
+                <!-- VC Просмотр -->
+                <div id="vc-market" class="section-content">
+                    <div class="market-grid" id="vc-market-grid">
+                        <!-- VC лавки -->
+                    </div>
+                </div>
+
+                <!-- Настройки -->
+                <div id="settings" class="section-content">
+                    <div class="settings-container">
+                        <h3><i class="fas fa-sliders-h"></i> Основные настройки</h3>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label for="update-interval">
+                                    <i class="fas fa-clock"></i> Интервал обновления
+                                </label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="update-interval" value="30" min="5" max="300">
+                                    <span class="unit">сек</span>
+                                </div>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <label for="notifications-enabled">
+                                    <i class="fas fa-bell"></i> Уведомления
+                                </label>
+                                <label class="switch">
+                                    <input type="checkbox" id="notifications-enabled" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <label for="sound-enabled">
+                                    <i class="fas fa-volume-up"></i> Звук уведомлений
+                                </label>
+                                <label class="switch">
+                                    <input type="checkbox" id="sound-enabled" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="setting-item full-width">
+                                <label for="notification-timeout">
+                                    <i class="fas fa-hourglass-half"></i> Время показа уведомления
+                                </label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="notification-timeout" value="10" min="3" max="60">
+                                    <span class="unit">сек</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-actions">
+                            <button id="save-settings" class="btn-primary">
+                                <i class="fas fa-save"></i> Сохранить настройки
+                            </button>
+                            <button id="reset-settings" class="btn-secondary">
+                                <i class="fas fa-undo"></i> Сбросить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Курсы валют -->
+                <div id="currency-rates" class="section-content">
+                    <div class="currency-container">
+                        <h3><i class="fas fa-money-bill-wave"></i> Курсы валют (1 VC = X SA)</h3>
+                        <p class="subtitle">Укажите курс для каждого сервера</p>
+                        
+                        <div class="currency-grid" id="currency-grid">
+                            <!-- Курсы будут здесь -->
+                        </div>
+                        
+                        <div class="currency-actions">
+                            <button id="save-rates" class="btn-primary">
+                                <i class="fas fa-save"></i> Сохранить курсы
+                            </button>
+                            <button id="reset-rates" class="btn-secondary">
+                                <i class="fas fa-undo"></i> Сброс к умолчаниям
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- СОСТОЯНИЯ ЗАГРУЗКИ -->
+                <div id="loading" class="section-content loading-state active">
+                    <div class="loading-spinner">
+                        <i class="fas fa-sync-alt fa-spin"></i>
+                    </div>
+                    <p>Загрузка данных...</p>
+                </div>
+                
+                <div id="no-data" class="section-content empty-state">
+                    <i class="fas fa-database"></i>
+                    <p>Нет данных для отображения</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО УВЕДОМЛЕНИЯ -->
+    <div id="notification-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i id="notification-icon" class="fas fa-exclamation-triangle"></i>
+                <h3 id="notification-title">Уведомление</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="notification-message"></p>
+                <div id="notification-details"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="notification-close" class="btn-secondary">Закрыть</button>
+                <button id="notification-snooze" class="btn-primary">
+                    <i class="fas fa-clock"></i> Не показывать 10 мин
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- СКРЫТЫЙ АУДИО ДЛЯ ЗВУКОВ -->
+    <audio id="notification-sound" preload="auto">
+        <!-- Звук будет загружен из внешнего источника -->
+    </audio>
+
+    <script src="app.js"></script>
+    <script src="debug.js"></script>
+</body>
+</html>
